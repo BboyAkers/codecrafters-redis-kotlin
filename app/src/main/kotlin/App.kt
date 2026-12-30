@@ -139,7 +139,6 @@ fun main(args: Array<String>) {
             "RPUSH" -> {
                 val key = args.getOrNull(0) ?: throw IllegalArgumentException("RPUSH requires a key to create a list")
                 val value = args.getOrNull(1) ?: throw IllegalArgumentException("RPUSH list requires a value")
-                val currentStoreValue = store[key]?.value
                 val updatedList: List<String>
 
                 if (args.size > 1) {
@@ -148,6 +147,7 @@ fun main(args: Array<String>) {
                     }
                 }
 
+                val currentStoreValue = store[key]?.value
                 if (currentStoreValue is RedisStoreValue.ListValue) {
                     updatedList = currentStoreValue.values + value
                 } else {
