@@ -107,7 +107,6 @@ fun main(args: Array<String>) {
                 }
             }
 
-            "COMMAND" -> appendString("COMMAND")
             "SET" -> {
                 val key = args.getOrNull(0) ?: throw IllegalArgumentException("SET requires a key")
                 val value = args.getOrNull(1) ?: throw IllegalArgumentException("SET requires a value")
@@ -152,6 +151,28 @@ fun main(args: Array<String>) {
 
                 store[key] = Entry(RedisStoreValue.ListValue(updatedList))
                 appendInteger(updatedList.size)
+            }
+
+            "LRANGE" -> {
+                val key = args.getOrNull(0) ?: throw IllegalArgumentException("LRANGE requires a key to get a list")
+                val firstRangeIndex =
+                    args.getOrNull(1) ?: throw IllegalArgumentException("LRANGE requires a start index")
+                val lastRangeIndex = args.getOrNull(2) ?: throw IllegalArgumentException("LRANGE requires an end index")
+                val currentStoreValue = store[key]?.value
+                var startIndex = firstRangeIndex.toInt()
+                var endIndex = lastRangeIndex.toInt()
+
+                if (startIndex > endIndex) {
+                    throw IllegalArgumentException("Invalid range indices")
+                } else if (currentStoreValue !is RedisStoreValue.ListValue) {
+                    throw IllegalArgumentException("No list found at key")
+                } else {
+                    for (i in startIndex..endIndex) {
+                        println(currentStoreValue.values[i])
+                    }
+                }
+
+                return appendString("OK")
             }
 
             else -> throw IllegalArgumentException("unknown command $command")
