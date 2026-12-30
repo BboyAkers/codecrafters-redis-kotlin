@@ -5,6 +5,12 @@ import java.net.ServerSocket
 import java.net.Socket
 import java.util.concurrent.ConcurrentHashMap
 
+
+sealed interface RedisStoreValue {
+    data class StringValue(val value: String) : RedisStoreValue
+    data class ListValue(val values: List<String>) : RedisStoreValue
+}
+
 fun main(args: Array<String>) {
     System.err.println("Logs from your program will appear here!")
 
@@ -45,6 +51,7 @@ fun main(args: Array<String>) {
                 val count = line.drop(1).toInt()
                 Resp(elements = List(count) { readResp(input) ?: throw EOFException() })
             }
+
             '$' -> {
                 val length = line.drop(1).toInt()
                 if (length == -1) return Resp(value = null)
@@ -53,15 +60,15 @@ fun main(args: Array<String>) {
                 input.readRespLine() // Consume trailing \r\n
                 Resp(value = String(bytes, Charsets.UTF_8))
             }
+
             '+' -> Resp(value = line.drop(1))
             // Fallback if a client sends plain text like "PING\r\n" instead of "*1\r\n$4\r\nPING\r\n"
             else -> Resp(elements = line.split(" ").map { Resp(value = it) })
         }
     }
 
-
     data class Entry(
-        val value: String,
+        val value: RedisStoreValue,
         val expiresAt: Long? = null,
     )
     // Allows all threads to share the same key-value store
@@ -89,9 +96,10 @@ fun main(args: Array<String>) {
                     store.remove(key, entry)
                     appendNullBulkString()
                 } else {
-                    appendBulkString(entry.value)
+                    appendBulkString(entry.value is RedisStoreValue.StringValue)
                 }
             }
+
             "COMMAND" -> appendString("COMMAND")
             "SET" -> {
                 val key = args.getOrNull(0) ?: throw IllegalArgumentException("SET requires a key")
@@ -117,7 +125,20 @@ fun main(args: Array<String>) {
                     }
                 }
 
-                store[key] = Entry(value, expirationTime)
+                store[key] = Entry(RedisStoreValue.StringValue(value), expirationTime)
+                appendString("OK")
+            }
+
+            "RPUSH" -> {
+                val key = args.getOrNull(0) ?: throw IllegalArgumentException("RPUSH requires a key to create a list")
+                val value = args.getOrNull(1) ?: throw IllegalArgumentException("RPUSH list requires a value")
+                val currentStoreValue = store[key]?.value
+
+                if (currentStoreValue is RedisStoreValue.ListValue) {
+                    store[key] = Entry(RedisStoreValue.ListValue(currentStoreValue.values + value))
+                } else {
+                    store[key] = Entry(RedisStoreValue.ListValue(listOf(value)))
+                }
                 appendString("OK")
             }
 
