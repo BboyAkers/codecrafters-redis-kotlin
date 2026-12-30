@@ -172,7 +172,7 @@ fun main(args: Array<String>) {
                 val result = mutableListOf<String>()
 
                 if (startIndex > endIndex) {
-                    throw IllegalArgumentException("Invalid range indices")
+                    appendArray(result)
                 } else if (currentStoreValue !is RedisStoreValue.ListValue) {
                     throw IllegalArgumentException("No list found at key")
                 } else {
