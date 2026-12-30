@@ -142,6 +142,12 @@ fun main(args: Array<String>) {
                 val currentStoreValue = store[key]?.value
                 val updatedList: List<String>
 
+                if (args.size > 1) {
+                    for (arrayValue in args.drop(1)) {
+                        store[key] = Entry(RedisStoreValue.ListValue(listOf(arrayValue)))
+                    }
+                }
+
                 if (currentStoreValue is RedisStoreValue.ListValue) {
                     updatedList = currentStoreValue.values + value
                 } else {
