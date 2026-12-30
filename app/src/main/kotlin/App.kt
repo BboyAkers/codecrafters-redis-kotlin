@@ -143,7 +143,7 @@ fun main(args: Array<String>) {
                 val updatedList: List<String>
 
                 if (args.size > 1) {
-                    for (arrayValue in args.drop(1)) {
+                    for (arrayValue in args) {
                         store[key] = Entry(RedisStoreValue.ListValue(listOf(arrayValue)))
                     }
                 }
