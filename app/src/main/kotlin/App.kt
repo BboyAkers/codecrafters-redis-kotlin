@@ -138,20 +138,16 @@ fun main(args: Array<String>) {
 
             "RPUSH" -> {
                 val key = args.getOrNull(0) ?: throw IllegalArgumentException("RPUSH requires a key to create a list")
-                val value = args.getOrNull(1) ?: throw IllegalArgumentException("RPUSH list requires a value")
+                val values = args.drop(1)
                 val updatedList: List<String>
-
-                if (args.size > 1) {
-                    for (arrayValue in args.drop(1)) {
-                        store[key] = Entry(RedisStoreValue.ListValue(listOf(arrayValue)))
-                    }
-                }
-
                 val currentStoreValue = store[key]?.value
+
+                if (values.isEmpty()) throw IllegalArgumentException("RPUSH requires a value to push to the list")
+
                 if (currentStoreValue is RedisStoreValue.ListValue) {
-                    updatedList = currentStoreValue.values + value
+                    updatedList = currentStoreValue.values + values
                 } else {
-                    updatedList = listOf(value)
+                    updatedList = values
                 }
 
                 store[key] = Entry(RedisStoreValue.ListValue(updatedList))
