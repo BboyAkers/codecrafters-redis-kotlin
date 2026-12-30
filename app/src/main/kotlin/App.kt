@@ -96,7 +96,11 @@ fun main(args: Array<String>) {
                     store.remove(key, entry)
                     appendNullBulkString()
                 } else {
-                    appendBulkString(entry.value is RedisStoreValue.StringValue)
+                    when {
+                        entry.value is RedisStoreValue.ListValue -> appendNullBulkString()
+                        else -> appendBulkString(entry.value.toString())
+
+                    }
                 }
             }
 
