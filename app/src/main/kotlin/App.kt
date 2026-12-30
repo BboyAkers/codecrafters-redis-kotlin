@@ -171,13 +171,15 @@ fun main(args: Array<String>) {
                 var endIndex = lastRangeIndex.toInt()
                 val result = mutableListOf<String>()
 
-                if (startIndex > endIndex) {
-                    appendArray(result)
-                } else if (currentStoreValue !is RedisStoreValue.ListValue) {
-                    throw IllegalArgumentException("No list found at key")
-                } else {
-                    for (i in startIndex..endIndex) {
-                        result.add(currentStoreValue.values[i])
+                if (currentStoreValue is RedisStoreValue.ListValue) {
+                    val listofValues = currentStoreValue.values
+                    if (endIndex >= listofValues.size) {
+                        endIndex = listofValues.size - 1
+                    }
+                    if (startIndex <= endIndex && startIndex < listofValues.size) {
+                        for (i in startIndex..endIndex) {
+                            result.add(listofValues[i])
+                        }
                     }
                 }
 
