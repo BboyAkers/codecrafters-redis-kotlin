@@ -28,6 +28,8 @@ fun main(args: Array<String>) {
         return "$${bytes.size}\r\n".toByteArray(Charsets.UTF_8) + bytes + "\r\n".toByteArray(Charsets.UTF_8)
     }
 
+    fun appendInteger(num: Int): ByteArray = ":$num\r\n".toByteArray(Charsets.UTF_8)
+
     fun appendError(msg: String): ByteArray = "-ERR $msg\r\n".toByteArray(Charsets.UTF_8)
 
     fun DataInputStream.readRespLine(): String? {
@@ -96,10 +98,11 @@ fun main(args: Array<String>) {
                     store.remove(key, entry)
                     appendNullBulkString()
                 } else {
-                    when {
-                        entry.value is RedisStoreValue.ListValue -> appendNullBulkString()
-                        else -> appendBulkString(entry.value.toString())
-
+                    val storedValue = entry.value
+                    if (storedValue is RedisStoreValue.StringValue) {
+                        appendBulkString(storedValue.value)
+                    } else {
+                        appendNullBulkString()
                     }
                 }
             }
@@ -137,13 +140,16 @@ fun main(args: Array<String>) {
                 val key = args.getOrNull(0) ?: throw IllegalArgumentException("RPUSH requires a key to create a list")
                 val value = args.getOrNull(1) ?: throw IllegalArgumentException("RPUSH list requires a value")
                 val currentStoreValue = store[key]?.value
+                val updatedList: List<String>
 
                 if (currentStoreValue is RedisStoreValue.ListValue) {
-                    store[key] = Entry(RedisStoreValue.ListValue(currentStoreValue.values + value))
+                    updatedList = currentStoreValue.values + value
                 } else {
-                    store[key] = Entry(RedisStoreValue.ListValue(listOf(value)))
+                    updatedList = listOf(value)
                 }
-                appendString("OK")
+
+                store[key] = Entry(RedisStoreValue.ListValue(updatedList))
+                appendInteger(updatedList.size)
             }
 
             else -> throw IllegalArgumentException("unknown command $command")
