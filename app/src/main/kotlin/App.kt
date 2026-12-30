@@ -32,7 +32,13 @@ fun main(args: Array<String>) {
 
     fun appendError(msg: String): ByteArray = "-ERR $msg\r\n".toByteArray(Charsets.UTF_8)
 
-    fun appendArray(items: List<String>): ByteArray = "*${items.size}\r\n".toByteArray(Charsets.UTF_8)
+    fun appendArray(items: List<String>): ByteArray {
+        var output = "*${items.size}\r\n".toByteArray(Charsets.UTF_8)
+        for (item in items) {
+            output += appendBulkString(item)
+        }
+        return output
+    }
 
     fun DataInputStream.readRespLine(): String? {
         val builtStringFromDataStream = StringBuilder()
