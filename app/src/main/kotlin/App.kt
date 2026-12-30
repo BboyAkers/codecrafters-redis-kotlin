@@ -32,6 +32,8 @@ fun main(args: Array<String>) {
 
     fun appendError(msg: String): ByteArray = "-ERR $msg\r\n".toByteArray(Charsets.UTF_8)
 
+    fun appendArray(items: List<String>): ByteArray = "*${items.size}\r\n".toByteArray(Charsets.UTF_8)
+
     fun DataInputStream.readRespLine(): String? {
         val builtStringFromDataStream = StringBuilder()
         while (true) {
@@ -161,6 +163,7 @@ fun main(args: Array<String>) {
                 val currentStoreValue = store[key]?.value
                 var startIndex = firstRangeIndex.toInt()
                 var endIndex = lastRangeIndex.toInt()
+                val result = mutableListOf<String>()
 
                 if (startIndex > endIndex) {
                     throw IllegalArgumentException("Invalid range indices")
@@ -168,11 +171,11 @@ fun main(args: Array<String>) {
                     throw IllegalArgumentException("No list found at key")
                 } else {
                     for (i in startIndex..endIndex) {
-                        println(currentStoreValue.values[i])
+                        result.add(currentStoreValue.values[i])
                     }
                 }
 
-                return appendString("OK")
+                appendArray(result)
             }
 
             else -> throw IllegalArgumentException("unknown command $command")
