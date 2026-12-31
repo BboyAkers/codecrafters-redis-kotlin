@@ -176,7 +176,7 @@ fun main(args: Array<String>) {
                     if (endIndex >= listofValues.size) {
                         endIndex = listofValues.size - 1
                     }
-                    if (startIndex <= endIndex && startIndex < listofValues.size) {
+                    if (startIndex <= endIndex) {
                         for (i in startIndex..endIndex) {
                             result.add(listofValues[i])
                         }
